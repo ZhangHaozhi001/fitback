@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FitBack — Try it on. Know your size. Skip the return.</title>
+<meta name="description" content="FitBack — a virtual fitting room on the product page: Clothsy AI try-on, a size call from the garment's fit profile, and a return-risk rating before you buy.">
+<meta property="og:title" content="FitBack — Try it on. Know your size. Skip the return.">
+<meta property="og:description" content="Virtual try-on plus a fit engine that tells you which size to buy and how likely you are to return it.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2322222a'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial, sans-serif' font-weight='bold' fill='%23e8b64c' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -44,6 +49,9 @@
           </label>
           <button id="useModelBtn" type="button" class="ghost">Use demo model</button>
         </div>
+        <p id="demoPhotoNote" class="fineprint" hidden>Demo mode note: simulated
+          previews always render on the demo model — an uploaded photo is only
+          sent to the try-on engine in live mode.</p>
         <label class="consent">
           <input id="consentBox" type="checkbox">
           I confirm the photo shows an adult who has consented to a virtual
@@ -76,7 +84,7 @@
       <div class="panel">
         <h3>Result</h3>
         <div class="result-wrap">
-          <img id="resultImg" class="preview tall" alt="Try-on result">
+          <img id="resultImg" class="preview tall" alt="Try-on result" hidden>
           <div id="resultBadge" class="result-badge" hidden></div>
         </div>
         <div id="verdict" class="verdict">Pick a garment and run a try-on to see
@@ -92,7 +100,7 @@
       inspection, repack, markdown). FitBack attacks the size/fit share of
       returns — the #1 stated reason in fashion e-commerce.</p>
     <div class="stats">
-      <div class="stat"><div id="statTryons" class="stat-num">0</div><div>try-ons this session</div></div>
+      <div class="stat"><div id="statTryons" class="stat-num">0</div><div>try-ons on this device</div></div>
       <div class="stat"><div id="statAvoided" class="stat-num">0.0</div><div>returns avoided per 100 try-on shoppers</div></div>
       <div class="stat"><div id="statSaved" class="stat-num">$0</div><div>est. saved per 100 try-on shoppers</div></div>
       <div class="stat"><div id="statRisk" class="stat-num">—</div><div>avg. shopper return risk after advice</div></div>

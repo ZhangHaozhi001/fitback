@@ -50,6 +50,8 @@ select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cfc9b
 #progressFill { height: 100%; width: 0; background: #b3541e; transition: width .3s; }
 .progress-text { font-size: 13px; color: #55555f; margin-top: 6px; }
 .status { font-size: 13px; color: #55555f; min-height: 18px; }
+.status.error { color: #b02a1e; font-weight: 600; }
+.fineprint { color: #55555f; font-size: 13px; line-height: 1.5; }
 .result-wrap { position: relative; }
 .result-badge { position: absolute; top: 10px; left: 10px; background: #b3541e;
   color: #fff; font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 6px; }
@@ -61,4 +63,8 @@ select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cfc9b
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .stat { background: #22222a; color: #e8e3d3; border-radius: 12px; padding: 16px; }
 .stat-num { font-size: 28px; font-weight: 800; color: #e8b64c; }
-footer { margin-top: 40px; color: #77777f; font-size: 13px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .catalog { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .card img { height: 150px; }
+}
+footer { margin-top: 40px; color: #5c5c66; font-size: 13px; line-height: 1.5; }

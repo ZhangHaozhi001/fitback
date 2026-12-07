@@ -48,11 +48,20 @@ Shopper                    FitBack server                 Clothsy AI API
 - **The key never reaches the browser.** All Clothsy calls go through the
   small zero-dependency Node server in `server.js`; the key lives only in the
   `CLOTHSY_API_KEY` environment variable.
-- **Idempotency-Key on every creation**, so a retried request can never burn
-  two credits. Failed generations are refunded by Clothsy automatically.
-- **Consent is enforced.** The UI requires an explicit consent confirmation
-  (adult, right to use the images) before any try-on, and the server always
-  sends `consent: true` only on that confirmed path.
+- **Idempotency-Key on every creation.** The browser mints one key per
+  try-on attempt and the server forwards it to the API, so if a shopper
+  retries the same submission the API can dedupe it — one attempt can never
+  burn two credits. Failed generations are refunded by Clothsy automatically.
+- **Consent is enforced in the UI.** The shopper must explicitly confirm
+  (adult, right to use the images) before the front-end will send any try-on
+  request; the server then calls the API with `consent: true`. Anyone driving
+  this API through the server is responsible for obtaining the same
+  confirmation first.
+- **Safe to leave running in public.** Every upstream call carries a timeout
+  (30–60s, mapped to a clean 504), the request handler is fully guarded so a
+  malformed request cannot crash the process, and the credit-spending
+  endpoints are rate-limited per visitor IP (5 try-ons / hour), so a public
+  demo cannot have its credit balance drained by strangers.
 
 ## Demo mode (no key required)
 

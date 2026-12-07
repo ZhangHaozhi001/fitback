@@ -2,12 +2,40 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+
+/* localStorage can throw (private mode, storage disabled) or hold corrupt
+   data — it must never take the page down. Fall back to in-memory stats. */
+function loadStats() {
+  try {
+    const s = JSON.parse(localStorage.getItem("fitback-stats") || "null");
+    if (s && Number.isFinite(s.tryons) && Number.isFinite(s.riskSum)) return s;
+  } catch { /* fall through to a fresh in-memory copy */ }
+  return { tryons: 0, riskSum: 0 };
+}
+function saveStats() {
+  try { localStorage.setItem("fitback-stats", JSON.stringify(state.stats)); }
+  catch { /* in-memory only for this visit */ }
+}
+
+function setStatus(msg, isError = false) {
+  const el = $("statusLine");
+  el.textContent = msg;
+  el.classList.toggle("error", !!isError);
+}
+
+/* One key per try-on attempt: if the shopper retries the same submission,
+   the API sees the same key and cannot charge twice. */
+function newIdempotencyKey() {
+  if (window.crypto && crypto.randomUUID) return "fitback-" + crypto.randomUUID();
+  return "fitback-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+
 const state = {
   config: { demoMode: true, garmentBaseUrl: "assets/garments/" },
   garment: null,
   personFile: null,       // File/Blob chosen by the shopper
   personIsModel: true,    // currently showing the built-in demo model
-  stats: JSON.parse(localStorage.getItem("fitback-stats") || '{"tryons":0,"riskSum":0}'),
+  stats: loadStats(),
 };
 
 const MODEL_URL = "assets/model.png";
@@ -88,6 +116,7 @@ function selectGarment(g) {
   state.garment = g;
   renderCatalog();
   $("studio").hidden = false;
+  $("progress").hidden = true; // no stale progress bar from a previous run
   $("studioName").textContent = g.name;
   const mid = g.sizes[Math.floor(g.sizes.length / 2)];
   fillSizes($("usualSize"), g.sizes, mid);
@@ -137,7 +166,7 @@ async function runLiveTryOn() {
   setProgress(30, "Sending to the Clothsy try-on engine…");
   const res = await fetch("api/tryons", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Idempotency-Key": newIdempotencyKey() },
     body: JSON.stringify({
       personImageId,
       garmentImageUrl: state.config.garmentBaseUrl + g.id + ".png",
@@ -148,11 +177,22 @@ async function runLiveTryOn() {
   if (!res.ok) throw new Error(created.message || created.error || `try-on failed (${res.status})`);
   const deadline = Date.now() + 120000;
   let pct = 38;
+  let failures = 0;
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 2000));
-    const poll = await fetch("api/tryons/" + encodeURIComponent(created.id));
-    const job = await poll.json().catch(() => ({}));
-    if (!poll.ok) throw new Error(job.message || job.error || `status check failed (${poll.status})`);
+    let job;
+    try {
+      const poll = await fetch("api/tryons/" + encodeURIComponent(created.id));
+      job = await poll.json().catch(() => ({}));
+      if (!poll.ok) throw new Error(job.message || job.error || `status check failed (${poll.status})`);
+      failures = 0;
+    } catch (err) {
+      // A network blip must not lose a try-on that is still rendering (and
+      // already paid for). Tolerate up to 3 failed checks in a row.
+      if (++failures > 3) throw err;
+      setProgress(pct, "Connection hiccup — still waiting for Clothsy…");
+      continue;
+    }
     if (job.status === "success" && job.resultUrl) {
       setProgress(100, "Done — rendered by Clothsy AI.");
       return { url: job.resultUrl, simulated: false };
@@ -168,15 +208,19 @@ async function runTryOn() {
   const g = state.garment;
   if (!g) return;
   if (!$("consentBox").checked) {
-    $("statusLine").textContent = "Please tick the consent box first — the try-on API requires confirmed consent.";
+    setStatus("Please tick the consent box first — the try-on API requires confirmed consent.", true);
     return;
   }
   const btn = $("tryonBtn");
   btn.disabled = true;
-  $("statusLine").textContent = "";
+  setStatus("");
   try {
     const result = state.config.demoMode ? await runDemoTryOn() : await runLiveTryOn();
-    $("resultImg").src = result.url;
+    const resultImg = $("resultImg");
+    resultImg.onerror = () =>
+      setStatus("The result image could not be loaded — please run the try-on again.", true);
+    resultImg.src = result.url;
+    resultImg.hidden = false;
     const badge = $("resultBadge");
     badge.hidden = false;
     badge.textContent = result.simulated ? "SIMULATED PREVIEW (demo mode)" : "LIVE TRY-ON · Clothsy AI";
@@ -193,10 +237,10 @@ async function runTryOn() {
         : `<br><em>Rendered live by the Clothsy AI try-on API.</em>`);
     state.stats.tryons += 1;
     state.stats.riskSum += a.risk;
-    localStorage.setItem("fitback-stats", JSON.stringify(state.stats));
+    saveStats();
     renderStats();
   } catch (err) {
-    $("statusLine").textContent = "Try-on failed: " + err.message;
+    setStatus("Try-on failed: " + err.message, true);
     $("progress").hidden = true;
   } finally {
     btn.disabled = false;
@@ -216,6 +260,21 @@ function renderStats() {
   $("statRisk").textContent = s.tryons ? Math.round(avg) + "%" : "—";
 }
 
+/* Object URLs for uploaded photos are revoked on replacement so a long
+   session does not leak blob memory. */
+let personObjectUrl = null;
+function setPersonPreview(src) {
+  if (personObjectUrl) URL.revokeObjectURL(personObjectUrl);
+  personObjectUrl = src && src.startsWith("blob:") ? src : null;
+  $("personPreview").src = src;
+}
+
+function updateDemoPhotoNote() {
+  // In demo mode the preview always renders on the demo model; say so right
+  // where the shopper uploads, not only in the fine print after the run.
+  $("demoPhotoNote").hidden = !(state.config.demoMode && !state.personIsModel);
+}
+
 /* ------------------------------------------------------------------ init */
 async function init() {
   try {
@@ -231,20 +290,35 @@ async function init() {
     badge.textContent = "LIVE · Clothsy AI connected";
     badge.classList.add("live");
   }
-  $("personPreview").src = MODEL_URL;
+  setPersonPreview(MODEL_URL);
   renderCatalog();
   renderStats();
   $("photoInput").addEventListener("change", (e) => {
     const f = e.target.files[0];
     if (!f) return;
+    // Validate up front: the API takes PNG/JPEG up to 4 MB. Finding out via
+    // a slow upload and an upstream 413/422 is a needless dead end.
+    if (!["image/png", "image/jpeg"].includes(f.type)) {
+      setStatus("Please choose a PNG or JPEG photo — those are the formats the try-on API accepts.", true);
+      e.target.value = "";
+      return;
+    }
+    if (f.size > 4 * 1024 * 1024) {
+      setStatus("That photo is over the try-on API's 4 MB limit — please pick a smaller one.", true);
+      e.target.value = "";
+      return;
+    }
+    setStatus("");
     state.personFile = f;
     state.personIsModel = false;
-    $("personPreview").src = URL.createObjectURL(f);
+    setPersonPreview(URL.createObjectURL(f));
+    updateDemoPhotoNote();
   });
   $("useModelBtn").onclick = () => {
     state.personFile = null;
     state.personIsModel = true;
-    $("personPreview").src = MODEL_URL;
+    setPersonPreview(MODEL_URL);
+    updateDemoPhotoNote();
   };
   for (const id of ["usualSize", "fitPref", "chosenSize"])
     $(id).addEventListener("change", renderAdvice);
