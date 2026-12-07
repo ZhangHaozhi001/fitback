@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitBack — Try it on. Know your size. Skip the return.</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Fit<span>Back</span></div>
+  <div id="modeBadge" class="mode-badge">checking mode…</div>
+</header>
+
+<div id="demoBanner" class="demo-banner" hidden>
+  DEMO MODE — no Clothsy API key is configured, so try-on results are
+  simulated locally with placeholder artwork. Add a key (see README) and the
+  same flow runs live against the Clothsy AI try-on API.
+</div>
+
+<main>
+  <section class="hero">
+    <h1>Try it on. Know your size. <em>Skip the return.</em></h1>
+    <p>FitBack puts a virtual fitting room on the product page: see the garment
+       on a body, get a size call backed by the garment's fit profile, and see
+       your return risk <strong>before</strong> you buy — not after the courier
+       comes back.</p>
+  </section>
+
+  <section>
+    <h2>1 · The drop</h2>
+    <div id="catalog" class="catalog"></div>
+  </section>
+
+  <section id="studio" class="studio" hidden>
+    <h2>2 · Fitting room — <span id="studioName"></span></h2>
+    <div class="studio-grid">
+      <div class="panel">
+        <h3>Your photo</h3>
+        <img id="personPreview" class="preview" alt="Person photo used for try-on">
+        <div class="row">
+          <label class="file-btn">Upload your photo
+            <input id="photoInput" type="file" accept="image/png,image/jpeg" hidden>
+          </label>
+          <button id="useModelBtn" type="button" class="ghost">Use demo model</button>
+        </div>
+        <label class="consent">
+          <input id="consentBox" type="checkbox">
+          I confirm the photo shows an adult who has consented to a virtual
+          try-on, and I have the right to use both images.
+        </label>
+
+        <h3>Your fit profile</h3>
+        <label>Usual size
+          <select id="usualSize"></select>
+        </label>
+        <label>Fit preference
+          <select id="fitPref">
+            <option value="slim">Slim / close</option>
+            <option value="regular" selected>Regular</option>
+            <option value="relaxed">Relaxed / roomy</option>
+          </select>
+        </label>
+        <label>Size you are about to buy
+          <select id="chosenSize"></select>
+        </label>
+        <div id="fitAdvice" class="fit-advice"></div>
+        <button id="tryonBtn" type="button" class="primary">Try it on</button>
+        <div id="progress" class="progress" hidden>
+          <div class="bar"><div id="progressFill"></div></div>
+          <div id="progressText" class="progress-text"></div>
+        </div>
+        <p id="statusLine" class="status"></p>
+      </div>
+
+      <div class="panel">
+        <h3>Result</h3>
+        <div class="result-wrap">
+          <img id="resultImg" class="preview tall" alt="Try-on result">
+          <div id="resultBadge" class="result-badge" hidden></div>
+        </div>
+        <div id="verdict" class="verdict">Pick a garment and run a try-on to see
+          the fit verdict, size call and return-risk rating here.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="merchant">
+    <h2>3 · Merchant panel — what try-on does to the returns bill</h2>
+    <p class="fineprint">Illustrative model, stated assumptions: category baseline
+      return rate 24%, average return cost $12.40 per order (reverse postage,
+      inspection, repack, markdown). FitBack attacks the size/fit share of
+      returns — the #1 stated reason in fashion e-commerce.</p>
+    <div class="stats">
+      <div class="stat"><div id="statTryons" class="stat-num">0</div><div>try-ons this session</div></div>
+      <div class="stat"><div id="statAvoided" class="stat-num">0.0</div><div>returns avoided per 100 try-on shoppers</div></div>
+      <div class="stat"><div id="statSaved" class="stat-num">$0</div><div>est. saved per 100 try-on shoppers</div></div>
+      <div class="stat"><div id="statRisk" class="stat-num">—</div><div>avg. shopper return risk after advice</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>FitBack is a HackTheFashion Global'26 prototype (Try-On Commerce track).
+       Virtual try-on by the Clothsy AI API. Demo artwork is original flat
+       illustration — no real-person photos are used. Fashion returns generate
+       real emissions and landfill; every avoided return counts twice.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

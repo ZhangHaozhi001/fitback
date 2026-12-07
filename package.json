@@ -1,0 +1,1 @@
+{"description":"FitBack — virtual try-on with fit guidance and return-risk scoring for fashion e-commerce (HackTheFashion Global'26, Try-On Commerce track).","engines":{"node":">=18"},"license":"MIT","name":"fitback","private":true,"scripts":{"gen-assets":"python3 tools/gen_assets.py","start":"node server.js"},"type":"commonjs","version":"0.1.0"}
