@@ -27,7 +27,7 @@ const CLOTHSY_BASE = process.env.CLOTHSY_BASE_URL || "https://api.clothsyai.fabr
 const GARMENT_BASE_URL =
   process.env.GARMENT_BASE_URL ||
   "https://zhanghaozhi001.github.io/fitback/assets/garments/";
-const PUBLIC_DIR = path.join(__dirname, "public");
+const PUBLIC_DIR = path.join(__dirname, "docs");
 const DEMO = !API_KEY;
 
 const MIME = {

@@ -9,7 +9,7 @@ import os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "public", "assets")
+OUT = os.path.join(ROOT, "docs", "assets")
 GDIR = os.path.join(OUT, "garments")
 RDIR = os.path.join(OUT, "demo-results")
 os.makedirs(GDIR, exist_ok=True)

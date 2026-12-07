@@ -93,11 +93,10 @@ Optional environment variables (see `.env.example`):
 
 ## Deployment
 
-- **Front-end only (demo mode):** any static host works — the repo is already
-  structured for GitHub Pages (site root = `public/` contents are served by
-  `server.js`; for Pages, the published build serves the same files). Without
-  `/api/*` the UI automatically falls back to demo mode.
-- **Full live mode:** deploy `server.js` + `public/` to any Node host
+- **Front-end only (demo mode):** any static host works. This repo publishes
+  the `docs/` folder with GitHub Pages (branch source: `main` + `/docs`);
+  without `/api/*` endpoints the UI automatically falls back to demo mode.
+- **Full live mode:** deploy `server.js` + `docs/` to any Node host
   (Render, Railway, Fly.io, a VPS…), set `CLOTHSY_API_KEY` in the host's
   secret environment, and — if your garment images live somewhere else — set
   `GARMENT_BASE_URL` to their public HTTPS base URL. The API requires garment
@@ -118,7 +117,7 @@ illustrative model, not a promise.
 
 ```
 server.js            zero-dependency Node server: static + Clothsy proxy
-public/
+docs/                the web app (also the GitHub Pages site root)
   index.html         storefront, fitting room, merchant panel
   styles.css
   app.js             catalog, fit engine, try-on flow (live + demo)
