@@ -117,7 +117,7 @@ Optional environment variables (see `.env.example`):
   the `docs/` folder with GitHub Pages (branch source: `main` + `/docs`);
   without `/api/*` endpoints the UI automatically falls back to demo mode.
 - **Full live mode:** deploy `server.js` + `docs/` to any Node host
-  (Render, Railway, Fly.io, a VPS…), set `CLOTHSY_API_KEY` in the host's
+  (Render, Fly.io, a VPS…), set `CLOTHSY_API_KEY` in the host's
   secret environment, and — if your garment images live somewhere else — set
   `GARMENT_BASE_URL` to their public HTTPS base URL. The API requires garment
   image URLs to be direct HTTPS links (no redirects), which GitHub Pages
