@@ -112,15 +112,34 @@ function fillSizes(sel, sizes, value) {
   if (value && sizes.includes(value)) sel.value = value;
 }
 
+const VERDICT_PLACEHOLDER =
+  "Pick a garment and run a try-on to see the fit verdict, size call and return-risk rating here.";
+
+/* A result image + verdict belong to one garment and one set of size
+   choices. The moment either changes they are stale — leaving them on
+   screen would attribute the old garment's verdict to the new selection. */
+function invalidateResult() {
+  $("resultImg").hidden = true;
+  $("resultImg").removeAttribute("src");
+  $("resultBadge").hidden = true;
+  $("verdict").textContent = VERDICT_PLACEHOLDER;
+  $("progress").hidden = true;
+  setStatus("");
+}
+
 function selectGarment(g) {
   state.garment = g;
   renderCatalog();
   $("studio").hidden = false;
-  $("progress").hidden = true; // no stale progress bar from a previous run
   $("studioName").textContent = g.name;
+  // Keep the shopper's usual size when the new garment offers it — making
+  // them re-enter it for every garment is a needless dead end.
+  const prevUsual = $("usualSize").value;
   const mid = g.sizes[Math.floor(g.sizes.length / 2)];
-  fillSizes($("usualSize"), g.sizes, mid);
-  fillSizes($("chosenSize"), g.sizes, mid);
+  const usual = prevUsual && g.sizes.includes(prevUsual) ? prevUsual : mid;
+  fillSizes($("usualSize"), g.sizes, usual);
+  fillSizes($("chosenSize"), g.sizes, usual);
+  invalidateResult();
   renderAdvice();
   $("studio").scrollIntoView({ behavior: "smooth" });
 }
@@ -134,11 +153,13 @@ function setProgress(pct, text) {
 
 async function runDemoTryOn() {
   const g = state.garment;
+  // Demo mode performs no analysis and no rendering on a server — the
+  // steps must say "simulating", not pretend a real engine is at work.
   const steps = [
-    [18, "Analyzing body shape and pose…"],
-    [45, "Draping the " + g.category + " — matching shoulders and fall…"],
-    [72, "Checking fit against the garment's fit profile…"],
-    [92, "Rendering your simulated preview…"],
+    [18, "Simulating: checking the fit profile for this " + g.category + "…"],
+    [45, "Simulating: draping the garment on the demo model…"],
+    [72, "Simulating: scoring fit against the garment's fit profile…"],
+    [92, "Preparing your simulated preview…"],
   ];
   for (const [pct, text] of steps) {
     setProgress(pct, text);
@@ -321,7 +342,7 @@ async function init() {
     updateDemoPhotoNote();
   };
   for (const id of ["usualSize", "fitPref", "chosenSize"])
-    $(id).addEventListener("change", renderAdvice);
+    $(id).addEventListener("change", () => { invalidateResult(); renderAdvice(); });
   $("tryonBtn").onclick = runTryOn;
 }
 

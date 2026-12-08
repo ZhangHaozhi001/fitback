@@ -18,10 +18,22 @@ returns avoided, and estimated savings on reverse-logistics costs.
 Built for **HackTheFashion Global'26** (Try-On Commerce track), powered by the
 [Clothsy AI](https://clothsyai.fabricvton.com/) virtual try-on API.
 
-## Live demo
+## Try it now
 
-- Static demo (GitHub Pages, demo mode): https://zhanghaozhi001.github.io/fitback/
-- Full live mode: run the server below with a Clothsy API key.
+- **Online demo (demo mode only):** https://zhanghaozhi001.github.io/fitback/
+  — the full flow works, but try-on results there are **simulated previews**,
+  because no live try-on endpoint is deployed yet.
+- **Live mode (real Clothsy try-ons):** run the server below with a Clothsy
+  API key — the identical flow then calls the real API.
+
+### Quick start (demo mode, ~30 seconds)
+
+```bash
+git clone https://github.com/ZhangHaozhi001/fitback.git
+cd fitback
+node server.js        # Node 18+, zero dependencies, nothing to install
+# → http://localhost:8080
+```
 
 ## How it works
 
@@ -68,7 +80,10 @@ Shopper                    FitBack server                 Clothsy AI API
 With no `CLOTHSY_API_KEY` set, the app runs in **demo mode**: the full flow —
 catalog, fit advice, size call, return-risk rating, merchant panel — works,
 and the try-on result is a clearly labelled *simulated preview* rendered
-locally from placeholder artwork. This is deliberate: judges and reviewers can
+locally from placeholder artwork. Demo mode performs no photo analysis and
+no server-side rendering: an uploaded photo is never sent anywhere, and
+previews always render on the built-in demo model (the UI says so next to
+the upload button). This is deliberate: judges and reviewers can
 run everything with zero setup, and the moment a key is added the identical
 flow goes live against the real API.
 
@@ -80,13 +95,9 @@ flow goes live against the real API.
 ## Run it locally
 
 Requirements: Node.js 18+ (no npm dependencies — the server uses built-ins
-only).
+only). Demo mode is the Quick start above; for live mode just add the key:
 
 ```bash
-# Demo mode (simulated try-ons)
-node server.js
-# → http://localhost:8080
-
 # Live mode (real Clothsy try-ons)
 CLOTHSY_API_KEY=clothsy_live_... node server.js
 ```

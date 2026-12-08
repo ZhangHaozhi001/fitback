@@ -75,10 +75,10 @@
         <div id="fitAdvice" class="fit-advice"></div>
         <button id="tryonBtn" type="button" class="primary">Try it on</button>
         <div id="progress" class="progress" hidden>
-          <div class="bar"><div id="progressFill"></div></div>
+          <div class="bar" role="progressbar" aria-label="Try-on progress"><div id="progressFill"></div></div>
           <div id="progressText" class="progress-text"></div>
         </div>
-        <p id="statusLine" class="status"></p>
+        <p id="statusLine" class="status" aria-live="polite"></p>
       </div>
 
       <div class="panel">
@@ -87,7 +87,7 @@
           <img id="resultImg" class="preview tall" alt="Try-on result" hidden>
           <div id="resultBadge" class="result-badge" hidden></div>
         </div>
-        <div id="verdict" class="verdict">Pick a garment and run a try-on to see
+        <div id="verdict" class="verdict" aria-live="polite">Pick a garment and run a try-on to see
           the fit verdict, size call and return-risk rating here.</div>
       </div>
     </div>
@@ -109,7 +109,8 @@
 
   <footer>
     <p>FitBack is a HackTheFashion Global'26 prototype (Try-On Commerce track).
-       Virtual try-on by the Clothsy AI API. Demo artwork is original flat
+       Virtual try-on by the Clothsy AI API in live mode; in demo mode the
+       results on this page are simulated locally. Demo artwork is original flat
        illustration — no real-person photos are used. Fashion returns generate
        real emissions and landfill; every avoided return counts twice.</p>
   </footer>
